@@ -198,8 +198,11 @@ export const getPublicSite = createServerFn({ method: "GET" }).handler(async ():
 
 export const ownerExists = createServerFn({ method: "GET" }).handler(async () => {
   const sql = await getSql();
-  const rows = await sql<{ n: number }>`select count(*)::int as n from admin_profiles`;
-  return { exists: num(rows[0]?.n) > 0 };
+  const rows = await sql<{ exists: boolean }>`
+    select exists (select 1 from admin_profiles)
+      or exists (select 1 from gym_admin_authority where id = 1) as "exists"
+  `;
+  return { exists: rows[0]?.exists === true };
 });
 
 export const submitEnquiry = createServerFn({ method: "POST" })

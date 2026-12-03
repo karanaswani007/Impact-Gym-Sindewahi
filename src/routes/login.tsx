@@ -61,12 +61,13 @@ function LoginPage() {
       <section className="flex flex-col justify-between border-b border-line px-6 py-8 lg:border-r lg:border-b-0 lg:px-12 lg:py-12">
         <Logo />
         <div className="py-12">
-          <p className="text-xs font-semibold tracking-brand text-lime">OWNER ACCESS</p>
+          <p className="text-xs font-semibold tracking-brand text-lime">GYM ADMIN ACCESS</p>
           <h1 className="mt-3 font-display text-4xl font-extrabold uppercase italic sm:text-5xl">
             Run the gym from here.
           </h1>
           <p className="mt-4 max-w-md text-sm leading-relaxed text-muted">
-            Enquiries, programs, membership plans, photographs and the public pages are edited after sign-in. The first account becomes the owner. Later accounts do not get access unless they are that owner.
+            The first account becomes Super Admin with all Owner tools. Super Admin can choose
+            which accounts become Owners and manage access from the dashboard.
           </p>
         </div>
         <Link to="/" className="text-sm text-muted hover:text-lime">
@@ -90,7 +91,7 @@ function LoginPage() {
           <form onSubmit={onEmail} className="grid gap-3">
             {mode === "setup" ? (
               <label>
-                <span className="field-label">Owner name</span>
+                <span className="field-label">Super Admin name</span>
                 <input className="admin-input" value={name} onChange={(event) => setName(event.target.value)} />
               </label>
             ) : null}
@@ -104,7 +105,7 @@ function LoginPage() {
             </label>
             {error ? <p className="text-sm text-danger">{error}</p> : null}
             <button type="submit" className="pill pill-solid" disabled={pending}>
-              {pending ? "Please wait…" : mode === "setup" ? "Create owner account" : "Sign in"}
+              {pending ? "Please wait…" : mode === "setup" ? "Create Super Admin account" : "Sign in"}
             </button>
           </form>
           {!hasOwner && mode === "sign-in" ? (

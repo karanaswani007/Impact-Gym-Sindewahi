@@ -17,9 +17,12 @@ const NAV = [
   { to: "/admin/settings", label: "Settings", exact: false },
 ] as const;
 
+const ROLE_NAV = { to: "/admin/roles", label: "User roles", exact: false } as const;
+
 export function AdminFrame({ children }: { children?: ReactNode }) {
   const { user, isPending } = useCurrentUserState();
   const [gate, setGate] = useState<"loading" | "ok" | "out" | "forbidden">("loading");
+  const [role, setRole] = useState<"owner" | "super_admin">("owner");
   const path = useRouterState({ select: (state) => state.location.pathname });
 
   useEffect(() => {
@@ -31,7 +34,13 @@ export function AdminFrame({ children }: { children?: ReactNode }) {
     let live = true;
     getAdminGate()
       .then((result) => {
-        if (live) setGate(result.allowed ? "ok" : "forbidden");
+        if (!live) return;
+        if (result.allowed) {
+          setRole(result.role);
+          setGate("ok");
+        } else {
+          setGate("forbidden");
+        }
       })
       .catch(() => {
         if (live) setGate("out");
@@ -45,12 +54,15 @@ export function AdminFrame({ children }: { children?: ReactNode }) {
     return <p className="grid min-h-screen place-items-center bg-ink text-sm text-muted">Opening the owner desk…</p>;
   }
   if (gate === "out") return <Navigate to="/login" search={{ next: "/admin" }} />;
+  if (gate === "ok" && path.startsWith("/admin/roles") && role !== "super_admin") {
+    return <Navigate to="/admin" />;
+  }
   if (gate === "forbidden") {
     return (
       <main className="grid min-h-screen place-items-center bg-ink px-6 text-center">
         <div>
           <h1 className="font-display text-3xl font-extrabold uppercase italic">Owner access only</h1>
-          <p className="mt-3 text-sm text-muted">This account is signed in, but it is not the gym owner.</p>
+          <p className="mt-3 text-sm text-muted">This account is signed in, but it does not have gym-management access.</p>
           <div className="mt-6 flex justify-center">
             <UserButton />
           </div>
@@ -64,10 +76,12 @@ export function AdminFrame({ children }: { children?: ReactNode }) {
       <aside className="border-b border-line lg:border-r lg:border-b-0">
         <div className="px-4 py-4">
           <Logo />
-          <p className="mt-3 text-xs font-semibold tracking-brand text-muted">OWNER</p>
+          <p className="mt-3 text-xs font-semibold tracking-brand text-muted">
+            {role === "super_admin" ? "SUPER ADMIN" : "OWNER"}
+          </p>
         </div>
-        <nav className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:px-3" aria-label="Owner">
-          {NAV.map((item) => {
+        <nav className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:px-3" aria-label="Gym management">
+          {(role === "super_admin" ? [...NAV, ROLE_NAV] : NAV).map((item) => {
             const active = item.exact ? path === item.to : path.startsWith(item.to);
             return (
               <Link

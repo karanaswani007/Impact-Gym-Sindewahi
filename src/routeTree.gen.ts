@@ -27,6 +27,7 @@ import { Route as AdminGalleryRouteImport } from './routes/admin.gallery'
 import { Route as AdminMembersRouteImport } from './routes/admin.members'
 import { Route as AdminPlansRouteImport } from './routes/admin.plans'
 import { Route as AdminProgramsRouteImport } from './routes/admin.programs'
+import { Route as AdminRolesRouteImport } from './routes/admin.roles'
 import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
 import { Route as AdminTestimonialsRouteImport } from './routes/admin.testimonials'
 import { Route as ProgramsSlugRouteImport } from './routes/programs.$slug'
@@ -122,6 +123,11 @@ const AdminProgramsRoute = AdminProgramsRouteImport.update({
   path: '/programs',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminRolesRoute = AdminRolesRouteImport.update({
+  id: '/roles',
+  path: '/roles',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminSettingsRoute = AdminSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -161,6 +167,7 @@ export interface FileRoutesByFullPath {
   '/admin/members': typeof AdminMembersRoute
   '/admin/plans': typeof AdminPlansRoute
   '/admin/programs': typeof AdminProgramsRoute
+  '/admin/roles': typeof AdminRolesRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/testimonials': typeof AdminTestimonialsRoute
   '/programs/$slug': typeof ProgramsSlugRoute
@@ -184,6 +191,7 @@ export interface FileRoutesByTo {
   '/admin/members': typeof AdminMembersRoute
   '/admin/plans': typeof AdminPlansRoute
   '/admin/programs': typeof AdminProgramsRoute
+  '/admin/roles': typeof AdminRolesRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/testimonials': typeof AdminTestimonialsRoute
   '/programs/$slug': typeof ProgramsSlugRoute
@@ -209,6 +217,7 @@ export interface FileRoutesById {
   '/admin/members': typeof AdminMembersRoute
   '/admin/plans': typeof AdminPlansRoute
   '/admin/programs': typeof AdminProgramsRoute
+  '/admin/roles': typeof AdminRolesRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/testimonials': typeof AdminTestimonialsRoute
   '/programs/$slug': typeof ProgramsSlugRoute
@@ -235,6 +244,7 @@ export interface FileRouteTypes {
     | '/admin/members'
     | '/admin/plans'
     | '/admin/programs'
+    | '/admin/roles'
     | '/admin/settings'
     | '/admin/testimonials'
     | '/programs/$slug'
@@ -258,6 +268,7 @@ export interface FileRouteTypes {
     | '/admin/members'
     | '/admin/plans'
     | '/admin/programs'
+    | '/admin/roles'
     | '/admin/settings'
     | '/admin/testimonials'
     | '/programs/$slug'
@@ -282,6 +293,7 @@ export interface FileRouteTypes {
     | '/admin/members'
     | '/admin/plans'
     | '/admin/programs'
+    | '/admin/roles'
     | '/admin/settings'
     | '/admin/testimonials'
     | '/programs/$slug'
@@ -432,6 +444,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminProgramsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/roles': {
+      id: '/admin/roles'
+      path: '/roles'
+      fullPath: '/admin/roles'
+      preLoaderRoute: typeof AdminRolesRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/settings': {
       id: '/admin/settings'
       path: '/settings'
@@ -470,6 +489,7 @@ interface AdminRouteChildren {
   AdminMembersRoute: typeof AdminMembersRoute
   AdminPlansRoute: typeof AdminPlansRoute
   AdminProgramsRoute: typeof AdminProgramsRoute
+  AdminRolesRoute: typeof AdminRolesRoute
   AdminSettingsRoute: typeof AdminSettingsRoute
   AdminTestimonialsRoute: typeof AdminTestimonialsRoute
   AdminIndexRoute: typeof AdminIndexRoute
@@ -482,6 +502,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminMembersRoute: AdminMembersRoute,
   AdminPlansRoute: AdminPlansRoute,
   AdminProgramsRoute: AdminProgramsRoute,
+  AdminRolesRoute: AdminRolesRoute,
   AdminSettingsRoute: AdminSettingsRoute,
   AdminTestimonialsRoute: AdminTestimonialsRoute,
   AdminIndexRoute: AdminIndexRoute,

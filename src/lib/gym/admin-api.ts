@@ -32,23 +32,156 @@ import {
   getGymDate,
   isGymDay,
 } from "./attendance";
+import {
+  canManageGym,
+  canManageRoles,
+  MANAGED_ROLES,
+  type AdminRole,
+  type ManagedRole,
+} from "./roles";
+
+async function getAdminRole(sql: Sql, userId: string): Promise<AdminRole | null> {
+  const superAdmin = await sql<{ userId: string }>`
+    select super_admin_user_id as "userId"
+    from gym_admin_authority
+    where id = 1 and super_admin_user_id = ${userId}
+  `;
+  if (superAdmin[0]) return "super_admin";
+
+  const owner = await sql<{ userId: string }>`
+    select user_id as "userId"
+    from admin_profiles
+    where user_id = ${userId} and role = 'owner'
+  `;
+  return owner[0] ? "owner" : null;
+}
 
 async function requireAdmin(userId: string): Promise<Sql> {
   const sql = await getSql();
-  const existing = await sql<{ role: string }>`
-    select role from admin_profiles where user_id = ${userId}
-  `;
-  if (existing[0]?.role === "admin") return sql;
-  const counts = await sql<{ n: number }>`select count(*)::int as n from admin_profiles`;
-  if (num(counts[0]?.n) === 0) {
-    await sql`
-      insert into admin_profiles (user_id, role) values (${userId}, 'admin')
-      on conflict (user_id) do nothing
+  let role = await getAdminRole(sql, userId);
+  if (!role) {
+    const counts = await sql<{ n: number }>`
+      select
+        (select count(*) from admin_profiles)
+        + (select count(*) from gym_admin_authority)::int as n
     `;
-    return sql;
+    if (num(counts[0]?.n) === 0) {
+      await sql`
+        insert into gym_admin_authority (id, super_admin_user_id)
+        select 1, ${userId}
+        where not exists (select 1 from admin_profiles)
+        on conflict (id) do nothing
+      `;
+      role = await getAdminRole(sql, userId);
+    }
   }
+  if (canManageGym(role)) return sql;
   throw new Error("Forbidden");
 }
+
+async function requireSuperAdmin(userId: string): Promise<Sql> {
+  const sql = await getSql();
+  if (canManageRoles(await getAdminRole(sql, userId))) return sql;
+  throw new Error("Forbidden");
+}
+
+const managedRoleSchema = z.object({
+  userId: z.string().trim().min(1).max(200),
+  role: z.enum(MANAGED_ROLES),
+});
+
+export const getAdminGate = createServerFn({ method: "GET" })
+  .middleware([authMiddleware])
+  .handler(async ({ context }) => {
+    try {
+      const sql = await requireAdmin(context.userId);
+      const role = await getAdminRole(sql, context.userId);
+      if (!role) throw new Error("Forbidden");
+      return { allowed: true as const, role };
+    } catch (error) {
+      if (error instanceof Error && error.message === "Forbidden") {
+        return { allowed: false as const };
+      }
+      throw error;
+    }
+  });
+
+export const adminListUserRoles = createServerFn({ method: "GET" })
+  .middleware([authMiddleware])
+  .handler(async ({ context }) => {
+    const sql = await requireSuperAdmin(context.userId);
+    return sql<{ userId: string; name: string; email: string; role: ManagedRole; createdAt: string }>`
+      select
+        u."id" as "userId",
+        u."name" as name,
+        u."email" as email,
+        case
+          when authority.super_admin_user_id is not null then 'super_admin'
+          when profile.user_id is not null then 'owner'
+          else 'member'
+        end as role,
+        u."createdAt"::text as "createdAt"
+      from "user" u
+      left join admin_profiles profile on profile.user_id = u."id"
+      left join gym_admin_authority authority
+        on authority.id = 1 and authority.super_admin_user_id = u."id"
+      where exists (select 1 from "account" a where a."userId" = u."id")
+      order by u."createdAt" desc, u."email"
+    `;
+  });
+
+export const adminSetUserRole = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: unknown) => parseInput(managedRoleSchema, input))
+  .handler(async ({ context, data }) => {
+    const sql = await requireSuperAdmin(context.userId);
+    const users = await sql<{ id: string }>`select "id" from "user" where "id" = ${data.userId}`;
+    if (!users[0]) throw new Error("Account not found.");
+
+    const currentSuperAdmin = await sql<{ userId: string }>`
+      select super_admin_user_id as "userId"
+      from gym_admin_authority
+      where id = 1
+    `;
+    if (data.role !== "super_admin" && currentSuperAdmin[0]?.userId === data.userId) {
+      throw new Error("Transfer super admin access to another account before changing this role.");
+    }
+
+    if (data.role === "super_admin") {
+      await sql`
+        with current_authority as (
+          select super_admin_user_id
+          from gym_admin_authority
+          where id = 1
+        ),
+        owner_profile as (
+          insert into admin_profiles (user_id, role)
+          select user_id, 'owner'
+          from (
+            select ${data.userId}::text as user_id
+            union
+            select super_admin_user_id from current_authority
+          ) candidates
+          on conflict (user_id) do update set role = 'owner'
+          returning user_id
+        )
+        insert into gym_admin_authority (id, super_admin_user_id)
+        select 1, user_id from owner_profile where user_id = ${data.userId}
+        on conflict (id) do update
+        set super_admin_user_id = excluded.super_admin_user_id, updated_at = now()
+      `;
+    } else if (data.role === "owner") {
+      await sql`
+        insert into admin_profiles (user_id, role)
+        values (${data.userId}, 'owner')
+        on conflict (user_id) do update set role = 'owner'
+      `;
+    } else {
+      await sql`delete from admin_profiles where user_id = ${data.userId}`;
+    }
+    return { ok: true as const };
+  }
+  );
 
 function asEnquiry(row: Enquiry): Enquiry {
   return {
@@ -57,20 +190,6 @@ function asEnquiry(row: Enquiry): Enquiry {
     createdAt: String(row.createdAt),
   };
 }
-
-export const getAdminGate = createServerFn({ method: "GET" })
-  .middleware([authMiddleware])
-  .handler(async ({ context }) => {
-    try {
-      await requireAdmin(context.userId);
-      return { allowed: true as const };
-    } catch (error) {
-      if (error instanceof Error && error.message === "Forbidden") {
-        return { allowed: false as const };
-      }
-      throw error;
-    }
-  });
 
 export const adminOverview = createServerFn({ method: "GET" })
   .middleware([authMiddleware])
@@ -199,6 +318,9 @@ export const adminListGymMemberAccounts = createServerFn({ method: "GET" })
       where exists (select 1 from "account" a where a."userId" = u."id")
         and not exists (select 1 from gym_members m where m.user_id = u."id")
         and not exists (select 1 from admin_profiles p where p.user_id = u."id")
+        and not exists (
+          select 1 from gym_admin_authority a where a.super_admin_user_id = u."id"
+        )
       order by u."createdAt" desc
     `;
     return rows.map(({ emailPassword, google, x, other, ...row }) => ({
@@ -303,6 +425,9 @@ export const adminAddGymMember = createServerFn({ method: "POST" })
       from "user" u
       where u."id" = ${data.userId}
         and not exists (select 1 from admin_profiles p where p.user_id = u."id")
+        and not exists (
+          select 1 from gym_admin_authority a where a.super_admin_user_id = u."id"
+        )
       on conflict (user_id) do nothing
       returning id
     `;

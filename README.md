@@ -2,11 +2,15 @@
 
 Public website and owner desk for IMPACT UNISEX GYM, Sindewahi.
 
-## What the owner can do
+## Roles and gym management
 
-Sign in from **Owner** in the footer. The first account becomes the owner. Google, X, or email can be used. Later sign-ins do not get the desk unless they are that owner.
+Sign in from **Owner** in the footer. The first account becomes the Super Admin.
+The existing owner is promoted to Super Admin during the role migration. Super
+Admin keeps all owner tools and can assign registered accounts as Members,
+Owners, or the next Super Admin from **User roles**. There is one Super Admin;
+transferring that role leaves the previous Super Admin with Owner access.
 
-From the desk the owner can:
+Owners and the Super Admin can:
 
 - Read, update, and delete membership and contact enquiries
 - Review self-registered accounts, verify the person, and activate gym membership; pause or reactivate members and view their streaks
@@ -14,6 +18,9 @@ From the desk the owner can:
 - Publish or hide training programs and membership plans
 - Change homepage lines, about sections, hours, phone, address, and search text
 - Upload gym photographs and approve real member quotes
+
+Only the Super Admin can manage account roles. Owners cannot grant themselves
+or other accounts additional privileges.
 
 Nothing on the public site is a payment. Forms only create an enquiry.
 
