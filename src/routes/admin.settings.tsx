@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Area, Check, Field, ImagePick } from "@/components/admin/fields";
+import { Area, Check, Field } from "@/components/admin/fields";
 import { adminDeleteSocial, adminGetSettings, adminSaveSettings, adminSaveSocial } from "@/lib/gym/admin-api";
 import type { Settings, SocialLink } from "@/lib/gym/types";
 
@@ -83,8 +83,6 @@ function SettingsAdmin() {
         <Field label="Headline line 2, lime" value={settings.heroLine2} onChange={(value) => set("heroLine2", value)} />
         <Field label="Headline line 3" value={settings.heroLine3} onChange={(value) => set("heroLine3", value)} />
         <Area label="Hero support line" value={settings.heroSub} onChange={(value) => set("heroSub", value)} />
-        <Field label="Hero photo" value={settings.heroImage.startsWith("data:") ? "Uploaded photo" : settings.heroImage} onChange={(value) => set("heroImage", value)} />
-        <ImagePick onPick={(src) => set("heroImage", src)} />
         <Field label="About kicker" value={settings.aboutKicker} onChange={(value) => set("aboutKicker", value)} />
         <Field label="About title" value={settings.aboutTitle} onChange={(value) => set("aboutTitle", value)} />
         <Field label="About accent word" value={settings.aboutAccent} onChange={(value) => set("aboutAccent", value)} />

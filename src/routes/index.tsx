@@ -58,13 +58,13 @@ function HomePage() {
     <SiteShell site={site}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
       <section className="relative overflow-hidden border-b border-line bg-ink">
-        <img src="/images/hero-bg.jpg" alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-40" />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-ink via-ink/88 to-ink/25" />
+        <img src="/images/hero-bg.jpg" alt="" fetchPriority="high" className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-80" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-ink/75 via-ink/50 to-transparent lg:from-ink/55 lg:via-ink/25" />
         <p className="write-vertical pointer-events-none absolute top-1/2 right-3 z-10 hidden -translate-y-1/2 text-xs font-semibold tracking-brand text-muted lg:block">
           FITNESS · STRENGTH · WELLNESS
         </p>
-        <div className="relative grid lg:min-h-[calc(100svh-4.6rem)] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
-          <div className="flex flex-col justify-center px-5 py-14 sm:px-10 lg:px-14 lg:py-16">
+        <div className="relative grid lg:min-h-[calc(100svh-4.6rem)] lg:grid-cols-12">
+          <div className="flex flex-col justify-center px-5 py-14 sm:px-10 lg:col-span-8 lg:px-14 lg:py-16">
             <p className="flex items-center gap-3 text-xs font-semibold tracking-brand text-fg">
               <span className="h-px w-8 bg-fg/80" />
               {settings.heroKicker}
@@ -97,13 +97,6 @@ function HomePage() {
                 </li>
               ))}
             </ul>
-          </div>
-          <div className="relative min-h-80 lg:min-h-full">
-            <img
-              src={settings.heroImage}
-              alt="Athletes training with dumbbells"
-              className="fade-left h-full max-h-[70vh] w-full object-cover object-[center_15%] lg:absolute lg:inset-0 lg:max-h-none"
-            />
           </div>
         </div>
       </section>

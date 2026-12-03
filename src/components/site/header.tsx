@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, ChevronDown, MapPin, Menu, Phone, X } from "lucide-react";
+import { ArrowRight, ChevronDown, Menu, Phone, X } from "lucide-react";
 import type { PublicSite } from "@/lib/gym/types";
 import { telHref } from "@/lib/gym/format";
 import { Logo } from "./logo";
@@ -23,7 +23,7 @@ export function Header({ site }: { site: PublicSite }) {
     <header className="sticky top-0 z-50 border-b border-line bg-ink">
       <div className="flex items-center gap-4 px-4 py-3 sm:px-6 lg:px-8">
         <Logo />
-        <nav className="ml-6 hidden items-center gap-6 lg:flex" aria-label="Primary">
+        <nav className="ml-5 hidden items-center gap-5 lg:flex" aria-label="Primary">
           <NavItem to="/" exact>
             Home
           </NavItem>
@@ -64,19 +64,14 @@ export function Header({ site }: { site: PublicSite }) {
           ))}
         </nav>
         <div className="ml-auto hidden items-center gap-4 xl:flex">
-          <p className="flex items-center gap-2 text-sm text-fg">
-            <MapPin className="size-4 text-lime" aria-hidden="true" />
-            <span>{settings.locality}</span>
-          </p>
-          <span className="h-5 w-px bg-line" aria-hidden="true" />
-          <a href={telHref(settings.phone)} className="flex items-center gap-2 text-sm font-semibold">
+          <a href={telHref(settings.phone)} className="flex items-center gap-2 whitespace-nowrap text-sm font-semibold">
             <Phone className="size-4 text-lime" aria-hidden="true" />
             {settings.phoneDisplay}
           </a>
         </div>
-        <Link to="/membership" className="pill pill-solid ml-auto hidden sm:inline-flex lg:ml-4">
-          Join the Gym
-          <ArrowRight className="size-4" aria-hidden="true" />
+        <Link to="/membership" className="pill pill-solid pill-compact ml-auto hidden sm:inline-flex lg:ml-3">
+          Join Gym
+          <ArrowRight className="size-3.5" aria-hidden="true" />
         </Link>
         <button
           type="button"
@@ -120,7 +115,6 @@ export function Header({ site }: { site: PublicSite }) {
               <a href={telHref(settings.phone)} className="px-2 py-3 text-lime">
                 {settings.phoneDisplay}
               </a>
-              <p className="px-2 pb-2 text-sm text-muted">{settings.locality}</p>
               <Link to="/membership" className="pill pill-solid mt-2" onClick={() => setOpen(false)}>
                 Join the Gym
                 <ArrowRight className="size-4" />
